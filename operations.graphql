@@ -1,0 +1,39 @@
+query GetCurrentUser {
+  currentUser {
+    id
+    name
+    email
+    accounts {
+      id
+      type
+      balance
+      currency
+    }
+  }
+}
+
+query GetAccount($id: ID!) {
+  account(id: $id) {
+    id
+    type
+    balance
+    currency
+    transactions(limit: 5) {
+      id
+      amount
+      description
+      timestamp
+    }
+  }
+}
+
+mutation Transfer($input: TransferInput!) {
+  transfer(input: $input) {
+    id
+    status
+    amount
+    currency
+    fromAccount { id }
+    toAccount { id }
+  }
+}

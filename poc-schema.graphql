@@ -1,0 +1,78 @@
+scalar DateTime
+scalar CurrencyAmount
+
+enum Currency {
+  USD
+  EUR
+  GBP
+  PKR
+}
+
+enum AccountType {
+  CHECKING
+  SAVINGS
+  INVESTMENT
+  LOAN
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+type User {
+  id: ID!
+  name: String!
+  email: String!
+  accounts: [Account!]!
+}
+
+type Account {
+  id: ID!
+  user: User!
+  type: AccountType!
+  balance: CurrencyAmount!
+  currency: Currency!
+  transactions(limit: Int, offset: Int): [Transaction!]!
+}
+
+type Transaction {
+  id: ID!
+  account: Account!
+  timestamp: DateTime!
+  description: String!
+  amount: CurrencyAmount!
+  currency: Currency!
+  balanceAfter: CurrencyAmount
+  category: String
+}
+
+type Payment {
+  id: ID!
+  fromAccount: Account!
+  toAccount: Account!
+  amount: CurrencyAmount!
+  currency: Currency!
+  timestamp: DateTime!
+  status: PaymentStatus!
+}
+
+input TransferInput {
+  fromAccountId: ID!
+  toAccountId: ID!
+  amount: CurrencyAmount!
+  currency: Currency!
+}
+
+type Query {
+  currentUser: User
+  account(id: ID!): Account
+  accounts: [Account!]!
+  transactions(accountId: ID!, limit: Int, offset: Int): [Transaction!]!
+}
+
+type Mutation {
+  transfer(input: TransferInput!): Payment!
+}
